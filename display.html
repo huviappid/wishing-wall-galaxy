@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galaxy Wishing Wall</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1. SETUP DASAR & BACKGROUND --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: white;
+            overflow-x: hidden; /* Mencegah scroll samping */
+            width: 100vw;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Animasi Bintang */
+        .stars {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 200%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 50px 160px, #ffd700, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 40px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 130px 80px, #fff, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 300px 300px;
+            animation: moveStars 60s linear infinite;
+            opacity: 0.6;
+            z-index: 0;
+            pointer-events: none;
+        }
+        @keyframes moveStars {
+            from {transform: translateY(0);}
+            to {transform: translateY(-1000px);}
+        }
+
+        /* --- 2. HEADER --- */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            height: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(15, 12, 41, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem;
+            background: linear-gradient(to right, #ffd700, #ffb347);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0px 4px 10px rgba(0,0,0,0.5);
+        }
+
+        /* --- 3. WALL DISPLAY (MASONRY 5 KOLOM) --- */
+        .wall-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            padding: 40px 60px;
+            column-count: 5; /* 5 Kolom untuk layar lebar */
+            column-gap: 30px;
+        }
+
+        /* Responsif: Kurangi kolom jika layar kecil */
+        @media (max-width: 1400px) { .wall-container { column-count: 4; } }
+        @media (max-width: 1100px) { .wall-container { column-count: 3; } }
+        @media (max-width: 800px) { .wall-container { column-count: 2; padding: 20px; } }
+        @media (max-width: 500px) { .wall-container { column-count: 1; } }
+
+        /* Card Style */
+        .wish-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            break-inside: avoid;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s;
+            animation: floatUp 0.8s ease-out forwards;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        @keyframes floatUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .wish-card:hover { transform: translateY(-5px); border-color: #ffd700; }
+        .wish-card:nth-child(even) { border-left: 4px solid #ffd700; }
+        .wish-card:nth-child(odd) { border-left: 4px solid #bc13fe; }
+
+        .user-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #ffd700;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .wish-text {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            color: #ffffff;
+        }
+
+        /* --- 4. FLOATING ACTION BUTTON (FAB) --- */
+        .fab {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            background: linear-gradient(45deg, #FF512F, #DD2476);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(221, 36, 118, 0.5);
+            cursor: pointer;
+            z-index: 100;
+            border: none;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .fab:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(221, 36, 118, 0.7); }
+
+        /* --- 5. MODAL FORM OVERLAY --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            z-index: 200;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .form-box {
+            background: rgba(30, 30, 50, 0.95);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            transform: scale(0.8);
+            transition: transform 0.3s;
+            box-shadow: 0 0 50px rgba(188, 19, 254, 0.3);
+        }
+
+        .modal-overlay.active .form-box { transform: scale(1); }
+
+        /* Form Inputs */
+        input, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            outline: none;
+        }
+        input:focus, textarea:focus { border-color: #ffd700; background: rgba(255,255,255,0.2); }
+        textarea { height: 100px; resize: none; }
+        label { display: block; text-align: left; margin-bottom: 5px; color: #ddd; }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #FF512F, #DD2476);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-close {
+            margin-top: 15px;
+            background: transparent;
+            border: none;
+            color: #aaa;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* --- INFO FOOTER --- */
+        .footer-info {
+            position: fixed;
+            bottom: 20px;
+            left: 40px;
+            font-size: 1rem;
+            color: rgba(255,255,255,0.5);
+            z-index: 90;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+
+    <header>
+        <h1>Wishing Wall</h1>
+    </header>
+
+    <div class="wall-container" id="wallContainer">
+        </div>
+
+    <button class="fab" onclick="openModal()">
+        <span>✏️</span> Tulis Harapan
+    </button>
+
+    <div class="footer-info">
+        <span id="wishCount">0</span> Wishes Collected
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="form-box">
+            <h2 style="font-family:'Dancing Script'; font-size:2.5rem; color:#ffd700; margin-bottom:10px;">Make a Wish</h2>
+            <p style="color:#ccc; margin-bottom:20px;">Biarkan semesta mendengar harapanmu.</p>
+            
+            <form id="wishingForm">
+                <label for="name">Nama Kamu</label>
+                <input type="text" id="name" required autocomplete="off" placeholder="Nama...">
+                
+                <label for="wish">Harapanmu</label>
+                <textarea id="wish" required placeholder="Semoga..."></textarea>
+
+                <button type="submit" class="btn-submit">Kirim ke Angkasa 🚀</button>
+            </form>
+            <button class="btn-close" onclick="closeModal()">Batal</button>
+        </div>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT LOGIC ---
+        
+        const wallContainer = document.getElementById('wallContainer');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const wishingForm = document.getElementById('wishingForm');
+        const wishCountDisplay = document.getElementById('wishCount');
+        
+        // Data Default (Jika LocalStorage kosong)
+        const defaultWishes = [
+            { name: "Admin", text: "Selamat datang di Wishing Wall! Tulis harapanmu sekarang." },
+            { name: "Siska", text: "Semoga event ini berjalan lancar dan sukses besar!" },
+            { name: "Roni", text: "Ingin beli rumah impian tahun ini. Aamiin." }
+        ];
+
+        // 1. Load Data dari LocalStorage
+        function loadWishes() {
+            const storedWishes = localStorage.getItem('myWishes');
+            let wishes = [];
+            
+            if (storedWishes) {
+                wishes = JSON.parse(storedWishes);
+            } else {
+                wishes = defaultWishes;
+                // Simpan default ke storage agar sinkron
+                localStorage.setItem('myWishes', JSON.stringify(wishes));
+            }
+            
+            // Render ke Wall
+            wallContainer.innerHTML = ''; // Reset dulu
+            wishes.forEach(data => createCard(data.name, data.text));
+            updateCount(wishes.length);
+        }
+
+        // 2. Fungsi Membuat Kartu HTML
+        function createCard(name, text) {
+            const card = document.createElement('div');
+            card.className = 'wish-card';
+            card.innerHTML = `
+                <span class="user-name">✨ ${name}</span>
+                <div class="wish-text">"${text}"</div>
+            `;
+            // Masukkan ke paling atas (Prepend)
+            wallContainer.prepend(card);
+        }
+
+        // 3. Fungsi Tambah Wish Baru (Sinkron)
+        wishingForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nameVal = document.getElementById('name').value;
+            const wishVal = document.getElementById('wish').value;
+
+            if (nameVal && wishVal) {
+                // a. Buat Object Baru
+                const newWish = { name: nameVal, text: wishVal };
+
+                // b. Simpan ke LocalStorage
+                const currentWishes = JSON.parse(localStorage.getItem('myWishes')) || [];
+                currentWishes.push(newWish);
+                localStorage.setItem('myWishes', JSON.stringify(currentWishes));
+
+                // c. Tampilkan langsung di Wall (Tanpa Reload)
+                createCard(nameVal, wishVal);
+                updateCount(currentWishes.length);
+
+                // d. Reset Form & Tutup Modal
+                wishingForm.reset();
+                closeModal();
+
+                // e. Scroll ke atas agar user melihat harapannya
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                
+                alert("Harapan berhasil dikirim!");
+            }
+        });
+
+        // Utilities
+        function updateCount(num) {
+            wishCountDisplay.innerText = num;
+        }
+
+        function openModal() {
+            modalOverlay.classList.add('active');
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove('active');
+        }
+
+        // --- Jalankan saat halaman dibuka ---
+        loadWishes();
+
+    </script>
+</body>
+</html>
